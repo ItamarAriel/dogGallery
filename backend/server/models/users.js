@@ -10,6 +10,7 @@ const UserSchema = new Schema({
     avatar: {
         type: String,
         required: true,
+        default: "https://images.dog.ceo/breeds/dingo/n02115641_14495.jpg",
         minLength: 1
     }
 })
