@@ -1,12 +1,12 @@
 import express from "express"
 import mongoose from "mongoose"
 
-import { FavouritesRouter } from "./routes/favourites"
-import { UsersRouter } from "./routes/users"
+import { FavouritesRouter } from "./routes/favourites.js"
+import { UsersRouter } from "./routes/users.js"
 
 
 
-const mongo_url = "mongodb://localhost:27017/library"
+const mongo_url = "mongodb://localhost:27017/dogs"
 mongoose.connect(mongo_url)
 
 const PORT = 3000
