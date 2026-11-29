@@ -1,11 +1,20 @@
 import {Router} from "express"
-
-
 const UsersRouter = new Router()
 
-// get
-// get:id
-// post
+
+UsersRouter.get("/", async (req,res) => {
+
+})
+
+
+UsersRouter.get("/:id", async (req,res) => {
+    
+})
+
+
+UsersRouter.post("/", async (req,res) => {
+    
+})
 
 
 export {
