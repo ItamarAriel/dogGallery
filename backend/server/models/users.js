@@ -3,7 +3,7 @@ import {model, Schema} from "mongoose"
 const UserSchema = new Schema({
     username: {
         type: String,
-        reqired: true,
+        required: true,
         minLength: 2
     },
     avatar: {
@@ -14,7 +14,7 @@ const UserSchema = new Schema({
 })
 
 
-const User = model("Favourite",UserSchema)
+const User = model("User",UserSchema)
 
 export {
     User
