@@ -4,13 +4,12 @@ const FavouriteSchema = new Schema({
     image_id: {
         type: String,
         required: true,
-        unique: true,
         minLength: 1
     },
-    liked_by: [{
+    liked_by: {
         type: mongoose.Types.ObjectId,
         ref: "User"
-    }]
+    }
 })
 
 
