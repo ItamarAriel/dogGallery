@@ -1,0 +1,41 @@
+
+header {
+    margin: 0;
+    margin-bottom: 40px;
+    width: 100vw;
+    background-color: brown;
+    border-radius: 0 20 20 0;
+    padding: 20px 0;
+
+    h1 {
+        margin-top: 0;
+        color: bisque;
+        text-align: center;
+
+    }
+
+    nav {
+        display: flex;
+        justify-content: space-evenly;
+
+        .button {
+            font-size: 1.4em;
+            padding: 5px 10px;
+            border: 1px solid gray;
+            background-color: bisque;
+            font-weight: bold;
+            border-radius: 5px;
+            height: 50px;
+            text-align: center;
+            align-content: center;
+            user-select: none;
+
+
+            &:hover {
+                border: 2px solid bisque;
+                background-color: brown;
+                color: bisque;
+            }
+        }
+    }
+}
