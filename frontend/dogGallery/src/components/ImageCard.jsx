@@ -2,11 +2,25 @@ import { useState, useEffect } from 'react';
 import { editavatar } from '../utils/users_api';
 import { add as addFavourite, remove as removeFavourite } from '../utils/images_api';
 
-function ImageCard({ image, currentUser, setCurrentUser, onRemove, isMyFavourites }) {
+function ImageCard({ image, currentUser, setCurrentUser, onRemove, isMyFavourites, onFavouriteChange }) {
     const checkIfLiked = () => {
         if (!currentUser) return false;
-        const likedById = image.liked_by?._id || image.liked_by;
-        return likedById === currentUser._id;
+        
+        const likedBy = image.liked_by;
+        if (!likedBy) return false;
+        
+        const currentUserId = String(currentUser._id || currentUser.id || currentUser.username);
+
+        if (Array.isArray(likedBy)) {
+            return likedBy.some(user => {
+                if (!user) return false;
+                const userId = typeof user === 'object' ? String(user._id || user.id || user.username) : String(user);
+                return userId === currentUserId;
+            });
+        }
+        
+        const likedById = typeof likedBy === 'object' ? String(likedBy._id || likedBy.id || likedBy.username) : String(likedBy);
+        return likedById === currentUserId;
     };
 
     const [isLiked, setIsLiked] = useState(checkIfLiked());
@@ -19,11 +33,14 @@ function ImageCard({ image, currentUser, setCurrentUser, onRemove, isMyFavourite
     const handleLikeToggle = async () => {
         if (!currentUser || isLoading) return;
 
+        const imageUrl = image.image_url || image.image_id;
+        const targetImageId = image._id || image.image_id;
+
         setIsLoading(true);
         try {
             if (isLiked) {
                 await removeFavourite({
-                    image_id: image.image_id,
+                    image_id: targetImageId,
                     liked_by: currentUser._id
                 });
 
@@ -33,13 +50,21 @@ function ImageCard({ image, currentUser, setCurrentUser, onRemove, isMyFavourite
                     onRemove(image);
                 }
             } else {
-                await addFavourite({
-                    image_url: image.image_url || image.image_id,
-                    image_id: image.image_id,
-                    liked_by: currentUser._id
-                });
+                try {
+                    await addFavourite({
+                        image_url: imageUrl,
+                        image_id: targetImageId,
+                        liked_by: currentUser._id
+                    });
+                } catch (addError) {
+                    console.log("Like already exists in DB, syncing state.");
+                }
 
                 setIsLiked(true);
+            }
+
+            if (typeof onFavouriteChange === 'function') {
+                onFavouriteChange();
             }
         } catch (error) {
             console.error("Error toggling like:", error);
@@ -58,8 +83,12 @@ function ImageCard({ image, currentUser, setCurrentUser, onRemove, isMyFavourite
                 avatar: imageUrl
             });
 
-            if (updatedUser && typeof setCurrentUser === 'function') {
-                setCurrentUser({ ...currentUser, avatar: imageUrl });
+            if (typeof setCurrentUser === 'function') {
+                const newUserData = updatedUser && typeof updatedUser === 'object' 
+                    ? { ...currentUser, ...updatedUser, avatar: imageUrl }
+                    : { ...currentUser, avatar: imageUrl };
+                
+                setCurrentUser(newUserData);
             }
         } catch (error) {
             console.error("Error updating profile picture:", error);

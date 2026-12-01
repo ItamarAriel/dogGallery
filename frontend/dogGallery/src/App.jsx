@@ -19,7 +19,7 @@ function App() {
       <Routes>
         <Route index element={<MainPage />} />
         <Route path="users" element={<AllUsersList setSelectedUser={setSelectedUser} />} />
-        <Route path="gallery" element={<BrowseGallery currentUser={currentUser} />} />
+        <Route path="gallery" element={<BrowseGallery currentUser={currentUser} setCurrentUser={setCurrentUser} />} />
         <Route path="favourites/:user_id?" element={<Favourites currentUser={currentUser} setCurrentUser={setCurrentUser} selectedUser={selectedUser} />} />
       </Routes>
     </BrowserRouter>
