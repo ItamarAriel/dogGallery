@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router';
 import { reedByUser } from '../utils/images_api';
 import { readAll } from '../utils/users_api';
@@ -13,40 +13,40 @@ function Favourites({ currentUser, setCurrentUser }) {
     const targetIdentifier = user_id || currentUser?._id || currentUser?.username;
     const isMyFavourites = !user_id || user_id === currentUser?._id || user_id === currentUser?.username;
 
-    useEffect(() => {
-        async function fetchData() {
-            if (!targetIdentifier) {
-                setFavourites([]);
-                setLoading(false);
-                return;
-            }
-
-            try {
-                setLoading(true);
-                const data = await reedByUser(targetIdentifier);
-                setFavourites(data);
-
-                if (user_id) {
-                    const users = await readAll();
-                    const foundUser = users.find(u => u._id === user_id || u.username === user_id);
-                    if (foundUser) {
-                        setProfileUsername(foundUser.username);
-                    } else {
-                        setProfileUsername(user_id);
-                    }
-                } else if (currentUser) {
-                    setProfileUsername(currentUser.username);
-                }
-
-            } catch (error) {
-                console.error("Error fetching favourites:", error);
-            } finally {
-                setLoading(false);
-            }
+    const fetchFavourites = useCallback(async () => {
+        if (!targetIdentifier) {
+            setFavourites([]);
+            setLoading(false);
+            return;
         }
 
-        fetchData();
+        try {
+            const data = await reedByUser(targetIdentifier);
+            setFavourites(data);
+
+            if (user_id) {
+                const users = await readAll();
+                const foundUser = users.find(u => u._id === user_id || u.username === user_id);
+                if (foundUser) {
+                    setProfileUsername(foundUser.username);
+                } else {
+                    setProfileUsername(user_id);
+                }
+            } else if (currentUser) {
+                setProfileUsername(currentUser.username);
+            }
+
+        } catch (error) {
+            console.error("Error fetching favourites:", error);
+        } finally {
+            setLoading(false);
+        }
     }, [targetIdentifier, user_id, currentUser]);
+
+    useEffect(() => {
+        setLoading(true);
+        fetchFavourites();
+    }, [fetchFavourites]);
 
     if (!targetIdentifier) {
         return (
@@ -74,7 +74,10 @@ function Favourites({ currentUser, setCurrentUser }) {
                             setCurrentUser={setCurrentUser} 
                             isMyFavourites={isMyFavourites}
                             onRemove={(removedImage) => {
-                                setFavourites(prev => prev.filter(item => item._id !== removedImage._id));
+                                setFavourites(prev => prev.prev || prev.filter(item => String(item._id || item.image_id) !== String(removedImage._id || removedImage.image_id)));
+                            }}
+                            onFavouriteChange={() => {
+                                fetchFavourites();
                             }}
                         />
                     ))}
