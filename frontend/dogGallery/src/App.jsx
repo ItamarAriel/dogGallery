@@ -7,7 +7,6 @@ import { Navbar } from "./components/Navbar"
 import { BrowseGallery } from "./components/BrowseGallery"
 import { AllUsersList } from "./components/AllUsersList"
 import { Favourites } from "./components/Favourites"
-import { Profile } from "./components/Profile"
 import './App.css'
 
 function App() {
@@ -20,9 +19,8 @@ function App() {
       <Routes>
         <Route index element={<MainPage />} />
         <Route path="users" element={<AllUsersList setSelectedUser={setSelectedUser} />} />
-        <Route path="profile:user_id?" element={<Profile currentUser={currentUser} />} />
         <Route path="gallery" element={<BrowseGallery currentUser={currentUser} />} />
-        <Route path="favourites" element={<Favourites currentUser={currentUser} selectedUser={selectedUser} />} />
+        <Route path="favourites/:user_id?" element={<Favourites currentUser={currentUser} setCurrentUser={setCurrentUser} selectedUser={selectedUser} />} />
       </Routes>
     </BrowserRouter>
   )

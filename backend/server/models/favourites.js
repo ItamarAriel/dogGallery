@@ -17,6 +17,8 @@ const FavouriteSchema = new Schema({
     }
 })
 
+FavouriteSchema.index({ image_id: 1, liked_by: 1 }, { unique: true });
+
 const Favourite = model("Favourite", FavouriteSchema)
 export {
     Favourite
