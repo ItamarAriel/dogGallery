@@ -35,14 +35,13 @@ UsersRouter.post("/", async (req,res) => {
 })
 
 // לערוך משתמש כלומר את התמונת פרופיל שלו
-UsersRouter.patch("/:id", async (req,res) => {
+UsersRouter.patch("/avatar", async (req, res) => {
     try {
-        const { avatar } = req.body
-        const username = req.params.id
-        const result = await editavatar(username,avatar)
-        res.status(200).json({ success: true, result })
+        const { username, avatar } = req.body;
+        const result = await editavatar(username, avatar);
+        res.status(200).json({ success: true, result });
     } catch (error) {
-        res.status(500).json({ success: false, error: error.toString() })
+        res.status(500).json({ success: false, error: error.toString() });
     }
 })
 

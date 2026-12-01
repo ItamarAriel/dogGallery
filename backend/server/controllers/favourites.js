@@ -1,19 +1,30 @@
 import { Favourite } from "../models/favourites.js"
 
 async function add(favouriteData) {
-    const newFavourite = new Favourite(favouriteData);
+    let { image_id, image_url, liked_by } = favouriteData;
+
+    const targetUrl = image_url || image_id;
+    if (targetUrl && targetUrl.startsWith('http')) {
+        image_url = targetUrl;
+        image_id = targetUrl.split('/').pop().replace(/\.\w+$/, '');
+    }
+
+    const newFavourite = new Favourite({
+        image_id,
+        image_url,
+        liked_by
+    });
+
     await newFavourite.save()
     return newFavourite
 }
 
 async function remove(image_id, liked_by) {
-    const deleted = await Favourite.findOneAndDelete({ image_id, liked_by })
+    const deleted = await Favourite.findOneAndDelete({ image_id, liked_by });
     if (!deleted) {
-        return ('Favourite does not exist')
+        return ('Favourite does not exist');
     }
-    else {
-        return deleted
-    }
+    return deleted;
 }
 
 async function reedAll() {

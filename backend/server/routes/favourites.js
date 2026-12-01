@@ -29,11 +29,11 @@ FavouritesRouter.post("/", async (req, res) => {
     }
 })
 
-// הסרת תמונה ממועדפים (הסרת לייק)
+// הסרת תמונה ממועדפים לפי image_id ו-user_id בנתיב או ב-Query
 FavouritesRouter.delete("/", async (req, res) => {
     try {
-        const { image_id, user_id } = req.body
-        const result = await remove(image_id, user_id)
+        const { image_id, liked_by } = req.body;
+        const result = await remove(image_id, liked_by)
         res.status(200).json({ success: true, result })
     } catch (error) {
         res.status(500).json({ success: false, error: error.toString() })
