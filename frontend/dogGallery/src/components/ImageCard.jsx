@@ -30,17 +30,21 @@ function ImageCard({ image, currentUser, setCurrentUser, onRemove, isMyFavourite
         setIsLiked(checkIfLiked());
     }, [currentUser, image]);
 
-    const handleLikeToggle = async () => {
+ const handleLikeToggle = async () => {
         if (!currentUser || isLoading) return;
 
-        const imageUrl = image.image_url || image.image_id;
+        // איסוף כל מזהה אפשרי כדי שהשרת יזהה בוודאות את המסמך למחיקה או להוספה
         const targetImageId = image._id || image.image_id;
+        const imageUrl = image.image_url || image.image_id;
 
         setIsLoading(true);
         try {
             if (isLiked) {
+                // שולחים את כל הפרטים האפשריים כדי שהשרת יצליח למחוק מה-DB באמת
                 await removeFavourite({
-                    image_id: targetImageId,
+                    _id: image._id,
+                    image_id: image.image_id,
+                    image_url: imageUrl,
                     liked_by: currentUser._id
                 });
 
@@ -72,7 +76,6 @@ function ImageCard({ image, currentUser, setCurrentUser, onRemove, isMyFavourite
             setIsLoading(false);
         }
     };
-    
     const handleSetProfilePic = async () => {
         if (!currentUser) return;
         const imageUrl = image.image_url || image.image_id;
